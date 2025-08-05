@@ -1,20 +1,41 @@
 namespace WarehouseWeb.Business.Common;
 
-public class Result<T> where T : class
+public class Result<T> : Result
+{
+    public T? Value { get; }
+    
+    private Result(T value) : base(true, null!)
+    {
+        Value = value;
+    }
+
+    private Result(Error error) : base(false, error)
+    {
+        Value = default!;
+    }
+        
+    public static Result<T> Success(T value) 
+        => new (value);
+
+    public static Result<T> Failure(Error error)
+        => new (error);
+}
+
+
+public class Result
 {
     public bool IsSuccess { get; }
-    public T Value { get; }
-    public string Error { get; }
+    public Error? Error { get; }
     
-    public bool IsFailure => !IsSuccess;
-
-    private Result(bool isSuccess, T value, string error)
+    protected Result(bool isSuccess, Error error)
     {
+        if(error is null && isSuccess is false)
+            throw new ArgumentNullException("Invalid error", nameof(error));
+        
         IsSuccess = isSuccess;
-        Value = value;
         Error = error;
     }
 
-    public static Result<T> Success(T value) => new(true, value, null!);
-    public static Result<T> Failure(string error) => new(false, null!, error);
+    public static Result Success() => new (true, null!);
+    public static Result Failure(Error error) => new (false, error);
 }

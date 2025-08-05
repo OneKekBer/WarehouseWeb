@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WarehouseWeb.Business.Dto;
+using WarehouseWeb.Business.Services.Interfaces;
 
 namespace WarehouseWeb.Presentation.Controllers;
 
@@ -7,10 +9,20 @@ namespace WarehouseWeb.Presentation.Controllers;
 [Route("api/products")]
 public class ProductController : ControllerBase
 {
-    [Authorize]
-    [HttpGet("all")]
-    public async Task<IActionResult> GetAllProducts()
+    private readonly IProductService _productService;
+
+    public ProductController(IProductService productService)
     {
-        return Ok("All products)");
+        _productService = productService;
+    }
+    
+    [Authorize(Policy = "ManagerAccess")]
+    [HttpPost("create")]
+    public async Task<IActionResult> RegisterProduct([FromBody] RegisterProductRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var res = await _productService.RegisterProduct(request, cancellationToken);
+        if (res.IsSuccess) return Ok();
+        return NotFound(res.Error!.Message);
     }
 }

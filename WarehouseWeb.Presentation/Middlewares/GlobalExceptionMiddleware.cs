@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using WarehouseWeb.Business.Common.Exceptions;
-using Microsoft.Extensions.Logging;
 
 namespace WarehouseWeb.Presentation.Middlewares;
 
